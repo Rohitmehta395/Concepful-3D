@@ -29,6 +29,7 @@ export function Header() {
           type="button"
           data-tier="solo"
           className={state.tier === "solo" ? "on" : ""}
+          aria-pressed={state.tier === "solo"}
           onClick={() => dispatch({ type: "SET_TIER", tier: "solo" })}
         >
           {TIERS.solo.name}
@@ -38,6 +39,7 @@ export function Header() {
           type="button"
           data-tier="squad"
           className={state.tier === "squad" ? "on" : ""}
+          aria-pressed={state.tier === "squad"}
           onClick={() => dispatch({ type: "SET_TIER", tier: "squad" })}
         >
           {TIERS.squad.name}
@@ -47,6 +49,7 @@ export function Header() {
           type="button"
           data-tier="combine"
           className={state.tier === "combine" ? "on" : ""}
+          aria-pressed={state.tier === "combine"}
           onClick={() => dispatch({ type: "SET_TIER", tier: "combine" })}
         >
           {TIERS.combine.name}

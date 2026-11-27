@@ -71,7 +71,7 @@
   font-style: normal;
   font-family: var(--display);
   font-size: 30px;
-  color: var(--red);
+  color: var(--red-text);
   line-height: 1;
 }
 

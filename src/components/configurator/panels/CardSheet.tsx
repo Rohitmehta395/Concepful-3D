@@ -52,7 +52,9 @@ export function CardSheet() {
               </div>
               {party.frames.map((f) => (
                 <div key={f.id} className="pf">
-                  <i style={{ background: f.badgeBg }}>{f.badge}</i>
+                  <i data-badge={f.badge} style={{ background: f.badgeBg }}>
+                    {f.badge}
+                  </i>
                   <div>
                     <div className="nm">
                       {f.name}
