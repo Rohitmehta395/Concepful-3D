@@ -117,9 +117,9 @@ export function createHudManager(): HudManager {
       const bwBoss = Math.min(440, box.w * 0.62);
       const bx = box.cx - bwBoss / 2;
       const by = box.y0 + (width < 900 ? 10 : 16);
-      const cyc = ((time - encT0) / 11000) % 1;
+      const cyc = reduceMotion ? 0 : ((time - encT0) / 11000) % 1;
       const hp = Math.max(0.06, 1 - cyc * 0.9);
-      const hit = Math.sin(time / 180) > 0.85;
+      const hit = reduceMotion ? false : Math.sin(time / 180) > 0.85;
       const russoBoss = resolveFont("--font-russo-one", '"Russo One"');
       const monoBoss = resolveFont("--font-jetbrains-mono", '"JetBrains Mono"');
       ctx.textAlign = "center";
@@ -178,21 +178,23 @@ export function createHudManager(): HudManager {
     }
 
     // 2. Part rings
-    for (let i = 0; i < rings.length; i++) {
-      const r = rings[i]!;
-      const age = time - r.t0;
-      if (age <= 650) {
-        const a = 1 - age / 650;
-        ctx.strokeStyle = `rgba(242,179,58,${a})`;
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.arc(box.cx, box.cy, 16 + age * 0.1, 0, Math.PI * 2);
-        ctx.stroke();
+    if (!reduceMotion) {
+      for (let i = 0; i < rings.length; i++) {
+        const r = rings[i]!;
+        const age = time - r.t0;
+        if (age <= 650) {
+          const a = 1 - age / 650;
+          ctx.strokeStyle = `rgba(242,179,58,${a})`;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(box.cx, box.cy, 16 + age * 0.1, 0, Math.PI * 2);
+          ctx.stroke();
+        }
       }
     }
 
     // 3. Form Big Moments
-    if (formT > 0) {
+    if (!reduceMotion && formT > 0) {
       const s = time - formT;
       if (s > 0 && s < 1000) {
         const a = (1 - s / 1000) * 0.3;
