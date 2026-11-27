@@ -30,6 +30,7 @@ export function LoadoutStep() {
           type="button"
           id="b-mo"
           className={state.billing === "mo" ? "on" : ""}
+          aria-pressed={state.billing === "mo"}
           onClick={() => dispatch({ type: "SET_BILLING", billing: "mo" })}
         >
           Monthly
@@ -38,6 +39,7 @@ export function LoadoutStep() {
           type="button"
           id="b-yr"
           className={state.billing === "yr" ? "on" : ""}
+          aria-pressed={state.billing === "yr"}
           onClick={() => dispatch({ type: "SET_BILLING", billing: "yr" })}
         >
           Annual <em>−10%</em>

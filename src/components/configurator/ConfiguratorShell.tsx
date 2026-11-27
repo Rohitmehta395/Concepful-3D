@@ -58,7 +58,12 @@ export function ConfiguratorShell() {
 
   return (
     <>
-      <aside className="panel glass" id="panel" ref={panelRef}>
+      <aside
+        className="panel glass"
+        id="panel"
+        aria-label="Mech configurator"
+        ref={panelRef}
+      >
         <div className="intro">
           <div className="eyebrow">
             Server: Concepful · Creative Department as a Service
