@@ -31,6 +31,10 @@ import { getActiveOverlayHandles } from "./stages/slots/overlay";
 import type { HudManager } from "./overlay/types";
 import { drawCallouts } from "./overlay/callouts";
 import { createOverlay, type OverlayManager } from "./overlay";
+import {
+  isReducedMotion,
+  subscribeReducedMotion,
+} from "./overlay/motionPreference";
 
 export interface EngineOptions {
   antialias?: boolean;
@@ -127,12 +131,6 @@ export function createEngine(
     overlay = createOverlay(options.overlayCanvas);
   }
 
-  // Reference line 2646: const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const motionQuery =
-    typeof window !== "undefined" && window.matchMedia
-      ? window.matchMedia("(prefers-reduced-motion: reduce)")
-      : null;
-
   let buildState: BuildState = { ...DEFAULT_BUILD_STATE };
   let hudCompany = "";
   let hudCardName = "";
@@ -143,7 +141,7 @@ export function createEngine(
   backgroundManager.build(scene, camera, renderer);
   const orbitController = createOrbitController(three, canvas, () => {
     // Reference line 7387: if (reduce) paint(performance.now());
-    if (motionQuery && motionQuery.matches) {
+    if (isReducedMotion()) {
       renderFrame(performance.now());
     }
   });
@@ -316,7 +314,7 @@ export function createEngine(
     }
 
     // 2. easeBox (reference line 7366: const kb = SNAP || reduce ? 1 : Math.min(1, dt / 180);)
-    const reduceMotion = !!(motionQuery && motionQuery.matches);
+    const reduceMotion = isReducedMotion();
     const kb = snap || reduceMotion ? 1 : Math.min(1, dtMs / 180);
     easeBox(currentBox, currentTargetBox, kb);
 
@@ -374,7 +372,7 @@ export function createEngine(
     if (stage && state.activeScene === "app") {
       const formT = ov?.hud.getFormT?.() ?? 0;
       const punch =
-        formT > 0 && time - formT < 1200
+        !reduceMotion && formT > 0 && time - formT < 1200
           ? Math.sin(Math.min(1, (time - formT) / 1200) * Math.PI) * 0.12
           : 0;
       if (punch > 0) {
@@ -384,7 +382,7 @@ export function createEngine(
 
     renderer.render(scene, camera);
     if (overlay) {
-      overlay.render(time, fadeT);
+      overlay.render(time, reduceMotion ? null : fadeT);
       if (overlay.ctx) {
         if (ov && state.activeScene === "app") {
           ov.hud.render(
@@ -437,7 +435,7 @@ export function createEngine(
 
     // Respect prefers-reduced-motion:
     // Original line 15142: if (!reduce) requestAnimationFrame(loop);
-    if (motionQuery && motionQuery.matches) {
+    if (isReducedMotion()) {
       isRunning = false;
       rAFId = null;
       return;
@@ -477,7 +475,7 @@ export function createEngine(
     }
     scrollDriver.measureSections();
     updateFraming(true);
-    if (!isRunning && motionQuery && motionQuery.matches) {
+    if (!isRunning && isReducedMotion()) {
       renderFrame(performance.now());
     }
   }
@@ -490,19 +488,15 @@ export function createEngine(
         rAFId = null;
       }
     } else {
-      if (
-        isRunning &&
-        rAFId === null &&
-        (!motionQuery || !motionQuery.matches)
-      ) {
+      if (isRunning && rAFId === null && !isReducedMotion()) {
         rAFId = requestAnimationFrame(tick);
       }
     }
   }
 
-  function handleMotionChange(): void {
+  function handleMotionChange(reduce: boolean): void {
     if (isDisposed) return;
-    if (motionQuery && motionQuery.matches) {
+    if (reduce) {
       stop();
       renderFrame(performance.now());
     } else {
@@ -513,7 +507,7 @@ export function createEngine(
   function handleScroll(): void {
     if (isDisposed) return;
     // Reduced motion: recompute on scroll
-    if (motionQuery && motionQuery.matches) {
+    if (isReducedMotion()) {
       renderFrame(performance.now());
     }
   }
@@ -546,11 +540,7 @@ export function createEngine(
     }
   }
 
-  if (motionQuery) {
-    if (typeof motionQuery.addEventListener === "function") {
-      motionQuery.addEventListener("change", handleMotionChange);
-    }
-  }
+  const unsubscribeMotion = subscribeReducedMotion(handleMotionChange);
 
   let resizeObserver: ResizeObserver | null = null;
   if (typeof ResizeObserver !== "undefined") {
@@ -588,11 +578,7 @@ export function createEngine(
       window.removeEventListener("resize", scheduleResize);
     }
 
-    if (motionQuery) {
-      if (typeof motionQuery.removeEventListener === "function") {
-        motionQuery.removeEventListener("change", handleMotionChange);
-      }
-    }
+    unsubscribeMotion();
 
     if (resizeObserver) {
       resizeObserver.disconnect();
@@ -757,13 +743,13 @@ export function createEngine(
           | { triggerEntry?: (t: number, reduce: boolean) => void }
           | null
           | undefined;
-        const reduce = !!(motionQuery && motionQuery.matches);
+        const reduce = isReducedMotion();
         targetStage?.triggerEntry?.(
           typeof performance !== "undefined" ? performance.now() : 0,
           reduce
         );
       }
-      if (motionQuery && motionQuery.matches) {
+      if (isReducedMotion()) {
         renderFrame(performance.now());
       }
     },
@@ -784,7 +770,7 @@ export function createEngine(
         | { triggerEntry?: (t: number, reduce: boolean) => void }
         | null
         | undefined;
-      const reduce = !!(motionQuery && motionQuery.matches);
+      const reduce = isReducedMotion();
       targetStage?.triggerEntry?.(
         typeof performance !== "undefined" ? performance.now() : 0,
         reduce

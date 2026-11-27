@@ -290,14 +290,14 @@ export function createAppStage(ctx: StageBuildContext): Stage {
       );
       M3.g.rotation.z = reduceMotion ? 0 : Math.sin(t / 900) * 0.05;
       M3.upd(t, { rush: false, reduceMotion });
-      if (M3.fl.length > 0) {
+      if (!reduceMotion && M3.fl.length > 0) {
         flick(M3.fl, t, 0.15);
       }
 
       // Disc, stars, planet motion
-      disc.rotation.z = t / 12000;
-      stars.update(dt, 1.4);
-      planet.rotation.y = t / 20000;
+      disc.rotation.z = reduceMotion ? 0 : t / 12000;
+      stars.update(dt, 1.4, reduceMotion);
+      planet.rotation.y = reduceMotion ? 0 : t / 20000;
       planet.position.set(
         -14 - orbitCtrl.drag.yaw * 4,
         -10 + orbitCtrl.drag.pitch * 3,
@@ -315,8 +315,8 @@ export function createAppStage(ctx: StageBuildContext): Stage {
         }
       }
 
-      // Aim camera (reference line 14536: unguarded by reduce)
-      const dx = 0.15 + Math.sin(t / 4000) * 0.12;
+      // Aim camera (deviate from reference line 14536 under reduce: freeze sway)
+      const dx = reduceMotion ? 0.15 : 0.15 + Math.sin(t / 4000) * 0.12;
       orbitCtrl.aim(
         camera,
         0,

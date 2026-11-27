@@ -6,6 +6,7 @@ import { createPlanet, type Planet } from "./planet";
 import { createClouds, type Clouds } from "./clouds";
 import { createBubbles, type Bubbles } from "./bubbles";
 import { createCosmos, type CosmosLayer } from "./cosmos";
+import { isReducedMotion } from "../overlay/motionPreference";
 
 export type BackgroundMode = "space" | "sea" | "sky";
 
@@ -171,10 +172,7 @@ export function createBackgroundManager(
       updateCosmosForScene(scrollState.activeScene);
     }
 
-    const reduceMotion =
-      typeof window !== "undefined" &&
-      window.matchMedia &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduceMotion = isReducedMotion();
 
     // Speed multiplier: 1.8 for sky, 1.0 for space
     const speedMult = currentMode === "sky" ? 1.8 : 1.0;
