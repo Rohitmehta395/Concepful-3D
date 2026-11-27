@@ -136,12 +136,6 @@ export function createOrbitController(
   }
 
   function autoPick(snap: boolean, now = performance.now()): void {
-    if (process.env.NEXT_PUBLIC_E2E === "1" && typeof window !== "undefined") {
-      const win = window as unknown as { __reseed?: (seed?: number) => void };
-      if (typeof win.__reseed === "function") {
-        win.__reseed(1337);
-      }
-    }
     auto.ty = (Math.random() * 2 - 1) * 0.55;
     auto.tp = -0.1 + Math.random() * 0.28;
     auto.t0 = now;
