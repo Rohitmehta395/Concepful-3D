@@ -57,17 +57,6 @@ export function registerEncStage(
     const buildState = ctx.getBuildState ? ctx.getBuildState() : undefined;
     if (key === "enc" || (key === "app" && buildState?.tier === "squad")) {
       if (!encStage) {
-        if (
-          process.env.NEXT_PUBLIC_E2E === "1" &&
-          typeof window !== "undefined"
-        ) {
-          const win = window as unknown as {
-            __reseed?: (seed?: number) => void;
-          };
-          if (typeof win.__reseed === "function") {
-            win.__reseed(1337);
-          }
-        }
         encStage = createEncStage(ctx);
         encStage.setVisible(false);
       }

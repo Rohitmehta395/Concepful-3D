@@ -25,6 +25,8 @@
   --muted: #afb1cb;
   /* Line 1668: Active dim text & subtle elements (overrides draft line 59 #6b6e7a) */
   --dim: #72759a;
+  /* Accessible dim text token (smallest step >= 4.5:1 on worst measured dark glass2) */
+  --dim-text: #8a8dab;
   /* Line 1672: Active bone color in CSS cascade (overrides draft line 62 #ece6d6) */
   --bone: #ffffff;
 
@@ -34,6 +36,10 @@
      ========================================================================== */
   /* Line 1669: Active brand red-magenta / melon (overrides draft line 60 #e2404f) */
   --red: #ee004e;
+  /* Accessible brand-red text on dark (smallest step >= 4.5:1 on worst measured dark glass2) */
+  --red-text: #f34b82;
+  /* Accessible brand-red button/header surface for white text (smallest step >= 4.5:1) */
+  --red-btn: #eb004d;
   /* Line 1670: Active red soft glow / focus backdrop (overrides draft line 61) */
   --red-soft: rgba(238, 0, 78, 0.16);
   /* Line 1671: Direct prototype variable name for 3D tactile button shadow facet */
@@ -188,9 +194,12 @@
   --color-fg: var(--fg);
   --color-muted: var(--muted);
   --color-dim: var(--dim);
+  --color-dim-text: var(--dim-text);
   --color-bone: var(--bone);
 
   --color-red: var(--red);
+  --color-red-text: var(--red-text);
+  --color-red-btn: var(--red-btn);
   --color-red-soft: var(--red-soft);
   --color-red-lo: var(--redLo);
   --color-sun: var(--sun);

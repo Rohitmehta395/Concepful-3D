@@ -289,7 +289,9 @@ export function createRaidStage(ctx: StageBuildContext): Stage {
     planet.group.visible = showSpace;
     cosmos.group.visible = showSpace;
     planet.group.scale.setScalar(bgKey === "deep" ? 1.4 : 1);
-    planet.update(t);
+    if (!reduceMotion) {
+      planet.update(t);
+    }
     cosmos.update(t, reduceMotion);
 
     stars.mesh.visible = bgKey !== "sea";
@@ -343,7 +345,7 @@ export function createRaidStage(ctx: StageBuildContext): Stage {
       }
 
       for (let i = 0; i < crewHandles.length; i++) {
-        crewHandles[i]?.upd?.(t);
+        crewHandles[i]?.upd?.(reduceMotion ? 0 : t, { reduceMotion });
       }
     }
 
@@ -361,13 +363,16 @@ export function createRaidStage(ctx: StageBuildContext): Stage {
     );
     ship.g.rotation.z = reduceMotion ? 0 : Math.sin(t / 1600) * 0.02;
     if ("titan" in ship && ship.titan) {
-      ship.upd(t, { shipT0: shipT0 && shipT0 >= 0 ? shipT0 : 0, reduceMotion });
+      ship.upd(reduceMotion ? 0 : t, {
+        shipT0: shipT0 && shipT0 >= 0 ? shipT0 : 0,
+        reduceMotion,
+      });
     } else {
-      ship.upd(t);
+      ship.upd(reduceMotion ? 0 : t, { reduceMotion });
     }
 
     const hasRush = buffs.includes("rush");
-    if (ship.fl && ship.fl.length > 0) {
+    if (!reduceMotion && ship.fl && ship.fl.length > 0) {
       flick(ship.fl, t, hasRush ? 0.3 : 0.15);
     }
 
@@ -378,15 +383,15 @@ export function createRaidStage(ctx: StageBuildContext): Stage {
       const isVisible = i < ne;
       j.g.visible = isVisible;
       if (isVisible) {
-        const a = t / 2600 + i * 1.05;
+        const a = (reduceMotion ? 0 : t / 2600) + i * 1.05;
         j.g.position.set(
           Math.cos(a) * ship.len * 0.62,
           ship.h * 0.6 + Math.sin(a * 1.3) * 0.8,
           Math.sin(a) * 3
         );
         j.g.rotation.y = -a - Math.PI / 2;
-        j.upd(t, { reduceMotion });
-        if (j.fl.length > 0) {
+        j.upd(reduceMotion ? 0 : t, { reduceMotion });
+        if (!reduceMotion && j.fl.length > 0) {
           flick(j.fl, t);
         }
       }
@@ -394,7 +399,7 @@ export function createRaidStage(ctx: StageBuildContext): Stage {
 
     // Camera aim & framing
     const fitL = Math.max(ship.len * 0.6 + 15.6 * 0.4, ship.len * 1.22);
-    const dx = 0.28 + Math.sin(t / 6000) * 0.1;
+    const dx = reduceMotion ? 0.28 : 0.28 + Math.sin(t / 6000) * 0.1;
     orbitCtrl.aim(
       camera,
       0,
@@ -419,19 +424,7 @@ export function createRaidStage(ctx: StageBuildContext): Stage {
     );
     orbitCtrl.bgShift(parentScene);
 
-    if (
-      process.env.NEXT_PUBLIC_E2E === "1" &&
-      typeof window !== "undefined" &&
-      (window as unknown as { __RAID_HIDE_ACTORS__?: boolean })
-        .__RAID_HIDE_ACTORS__
-    ) {
-      ship.g.visible = false;
-      for (let i = 0; i < esc.length; i++) {
-        esc[i]!.g.visible = false;
-      }
-    } else {
-      ship.g.visible = true;
-    }
+    ship.g.visible = true;
   }
 
   function dispose(): void {

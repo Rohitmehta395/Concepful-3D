@@ -298,9 +298,9 @@ export function createPatchManager(
     if (!M) return;
 
     if (M.upd) {
-      M.upd(time, { rush: false, reduceMotion });
+      M.upd(reduceMotion ? 0 : time, { rush: false, reduceMotion });
     }
-    if (M.fl && Array.isArray(M.fl) && M.fl.length > 0) {
+    if (!reduceMotion && M.fl && Array.isArray(M.fl) && M.fl.length > 0) {
       flick(M.fl as Parameters<typeof flick>[0], time, 0.15);
     }
 

@@ -365,8 +365,8 @@ export function createEncStage(ctx: StageBuildContext): Stage {
       c.g.visible = false;
     }
 
-    streak.update(dt, 1.3);
-    planet.rotation.y = t / 30000;
+    streak.update(dt, 1.3, reduceMotion);
+    planet.rotation.y = reduceMotion ? 0 : t / 30000;
 
     if (!id) {
       orbitCtrl.aim(
@@ -401,7 +401,7 @@ export function createEncStage(ctx: StageBuildContext): Stage {
     const e = back(u);
     C3.g.position.y = (1 - e) * 8;
     C3.g.rotation.y = reduceMotion ? 0 : Math.sin(t / 7000) * 0.12;
-    C3.upd(t);
+    C3.upd(reduceMotion ? 0 : t);
 
     const c = ENCD_CAM[id] || [0.4, 0.4, 1];
     orbitCtrl.aim(

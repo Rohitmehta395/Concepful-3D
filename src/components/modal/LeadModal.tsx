@@ -18,12 +18,15 @@ import { useLeadModal } from "./LeadModalProvider";
  * - Submitting transitions #m-form to hidden and #m-done to unhidden, setting #d-h
  */
 export function LeadModal() {
-  const { isOpen, close } = useLeadModal();
+  const { isOpen, close, lastFocusedElementRef } = useLeadModal();
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [welcomeHeading, setWelcomeHeading] = useState(
     MODAL_CONTENT.success.heading
   );
   const coInputRef = useRef<HTMLInputElement | null>(null);
+  const modalRef = useRef<HTMLDivElement | null>(null);
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+  const prevOpenRef = useRef(false);
 
   const {
     header,
@@ -35,25 +38,109 @@ export function LeadModal() {
     success,
   } = MODAL_CONTENT;
 
-  // Focus #co on open matching reference openModal() ($("co").focus())
+  // Focus #co on open, make background inert, and restore focus on close
   useEffect(() => {
+    const modalEl = modalRef.current;
+    const inerted: Array<{ el: HTMLElement; prevAriaHidden: string | null }> =
+      [];
+
     if (isOpen) {
-      if (coInputRef.current) {
+      for (const child of Array.from(document.body.children)) {
+        if (
+          child instanceof HTMLElement &&
+          child !== modalEl &&
+          child.tagName !== "SCRIPT" &&
+          child.tagName !== "STYLE"
+        ) {
+          if (!child.inert) {
+            child.inert = true;
+            inerted.push({
+              el: child,
+              prevAriaHidden: child.getAttribute("aria-hidden"),
+            });
+            child.setAttribute("aria-hidden", "true");
+          }
+        }
+      }
+
+      if (coInputRef.current && !isSubmitted) {
         coInputRef.current.focus();
       } else {
         const co = document.getElementById("co");
-        if (co) co.focus();
+        if (co && !isSubmitted) {
+          co.focus();
+        } else {
+          dialogRef.current
+            ?.querySelector<HTMLElement>("button, [tabindex]")
+            ?.focus();
+        }
+      }
+    } else if (prevOpenRef.current) {
+      const opener = lastFocusedElementRef.current;
+      if (opener && opener.isConnected) {
+        opener.focus();
       }
     }
-  }, [isOpen]);
 
-  // Escape key handler: reference line 15058-15060
+    prevOpenRef.current = isOpen;
+
+    return () => {
+      for (const { el, prevAriaHidden } of inerted) {
+        el.inert = false;
+        if (prevAriaHidden === null) {
+          el.removeAttribute("aria-hidden");
+        } else {
+          el.setAttribute("aria-hidden", prevAriaHidden);
+        }
+      }
+    };
+  }, [isOpen, isSubmitted, lastFocusedElementRef]);
+
+  // Escape key and Tab focus-trap handler
   useEffect(() => {
     if (!isOpen) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         close();
+        return;
+      }
+
+      if (e.key === "Tab" && dialogRef.current) {
+        const focusables = Array.from(
+          dialogRef.current.querySelectorAll<HTMLElement>(
+            'button:not([disabled]), [href], input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+          )
+        ).filter((el) => el.offsetParent !== null);
+
+        if (focusables.length === 0) {
+          e.preventDefault();
+          return;
+        }
+
+        const first = focusables[0]!;
+        const last = focusables[focusables.length - 1]!;
+        const active = document.activeElement as HTMLElement | null;
+
+        if (e.shiftKey) {
+          if (
+            !active ||
+            active === first ||
+            !dialogRef.current.contains(active)
+          ) {
+            e.preventDefault();
+            last.focus();
+          }
+        } else {
+          if (
+            !active ||
+            active === last ||
+            !dialogRef.current.contains(active)
+          ) {
+            e.preventDefault();
+            first.focus();
+          }
+        }
       }
     };
 
@@ -90,6 +177,7 @@ export function LeadModal() {
 
   return (
     <div
+      ref={modalRef}
       className="modal"
       id="modal"
       hidden={!isOpen}
@@ -101,6 +189,7 @@ export function LeadModal() {
       }}
     >
       <div
+        ref={dialogRef}
         className="mcard glass"
         role="dialog"
         aria-modal="true"

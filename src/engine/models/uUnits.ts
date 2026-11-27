@@ -47,6 +47,8 @@ export interface BipedHandle {
   readonly ty: number;
 }
 
+import { isReducedMotion } from "../overlay/motionPreference";
+
 export interface UnitHandle {
   readonly g: THREE.Group;
   readonly w: number;
@@ -1831,21 +1833,17 @@ export function uGantry(
     w: 3.6,
     h: 4.4,
     upd: (t: number, opts?: { reduceMotion?: boolean }) => {
-      const hy = 2.6 + Math.sin(t / 500) * 0.15;
+      const reduce = opts?.reduceMotion ?? isReducedMotion();
+      const hy = reduce ? 2.6 : 2.6 + Math.sin(t / 500) * 0.15;
       head.position.set(1.75, hy, 0);
       cab.scale.y = 4.0 - hy;
       cab.position.y = (4.0 + hy) / 2;
-      const reduce =
-        opts?.reduceMotion ??
-        (typeof window !== "undefined" && window.matchMedia
-          ? window.matchMedia("(prefers-reduced-motion: reduce)").matches
-          : false);
       const n = reduce ? 8 : Math.floor((t / 250) % 13);
       for (let i = 0; i < stack.length; i++) {
         stack[i]!.visible = i < n;
       }
       for (let i = 0; i < wh.length; i++) {
-        wh[i]!.rotation.y = t / 300;
+        wh[i]!.rotation.y = reduce ? 0 : t / 300;
       }
     },
   };
