@@ -1,5 +1,7 @@
 # Requests to Other Lanes from `a11y-motion`
 
+> **Status**: APPLIED by `integrator-e` on `lane/integration-e`.
+
 ## 1. `tests/core-engine.test.ts` (Lane `core` / Integrator)
 
 - **Location**: `tests/core-engine.test.ts` lines 129–157 (`"appStage aims camera with unguarded dx wave even when reduceMotion is true"`).

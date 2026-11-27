@@ -78,7 +78,7 @@ describe("core engine contracts", () => {
     ov.dispose();
   });
 
-  it("appStage aims camera with unguarded dx wave even when reduceMotion is true", () => {
+  it("appStage freezes dx camera sway when reduceMotion is true and keeps sway when false", () => {
     vi.stubGlobal("Path2D", class {});
     vi.stubGlobal("document", {
       createElement: () => ({
@@ -150,8 +150,22 @@ describe("core engine contracts", () => {
     });
 
     expect(aimSpy).toHaveBeenCalledTimes(1);
-    const dxArg = aimSpy.mock.calls[0]![4];
-    expect(dxArg).toBeCloseTo(0.15 + Math.sin(t / 4000) * 0.12, 6);
+    const dxReduce = aimSpy.mock.calls[0]![4];
+    expect(dxReduce).toBeCloseTo(0.15, 6);
+
+    stage.update({
+      t,
+      dt: 0,
+      p: 0,
+      kk: 1,
+      box,
+      viewportH: 800,
+      reduceMotion: false,
+    });
+
+    expect(aimSpy).toHaveBeenCalledTimes(2);
+    const dxMotion = aimSpy.mock.calls[1]![4];
+    expect(dxMotion).toBeCloseTo(0.15 + Math.sin(t / 4000) * 0.12, 6);
 
     stage.dispose();
     orbitCtrl.dispose();
