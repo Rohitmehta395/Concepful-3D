@@ -1,5 +1,7 @@
 # Lane `engine-hooks` Requests to Other Lanes / Integrator
 
+> **Status**: APPLIED by `integrator-e` on `lane/integration-e`.
+
 Per L4 / L5, the following files are outside `engine-hooks` ownership and require changes to eliminate all category (b) `NEXT_PUBLIC_E2E` branches (E2E-only behaviour that changes what is rendered or how state evolves).
 
 ## 1. `src/engine/stages/StageManager.ts` (lines 47–52)

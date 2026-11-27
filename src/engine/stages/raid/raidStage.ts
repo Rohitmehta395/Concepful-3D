@@ -424,19 +424,7 @@ export function createRaidStage(ctx: StageBuildContext): Stage {
     );
     orbitCtrl.bgShift(parentScene);
 
-    if (
-      process.env.NEXT_PUBLIC_E2E === "1" &&
-      typeof window !== "undefined" &&
-      (window as unknown as { __RAID_HIDE_ACTORS__?: boolean })
-        .__RAID_HIDE_ACTORS__
-    ) {
-      ship.g.visible = false;
-      for (let i = 0; i < esc.length; i++) {
-        esc[i]!.g.visible = false;
-      }
-    } else {
-      ship.g.visible = true;
-    }
+    ship.g.visible = true;
   }
 
   function dispose(): void {
