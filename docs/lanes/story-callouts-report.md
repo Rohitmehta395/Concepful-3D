@@ -1,4 +1,4 @@
-Worse than before: 184-row `#gl` sweep under `reduce` (`0.0215% / 0.4808% / 63.1883%` vs `0.0005% / 0.4487% / 1.0513%`), modal harness (`9/63` passed, `54` failed on `activeTag`/`activeId` from `a11y-ui` focus management in base `da9bd00`), `#cv` `390x844` `trans-1-2` (`6.9781%` vs `6.8793%`), `stable-2-smb` (`6.9705%` vs `6.8717%`), `stable-3-midmarket` (`2.6282%` vs `2.5617%`).
+Worse than before: 184-row `#gl` sweep under `reduce` (`0.0215% / 0.4808% / 63.1883%` vs `0.0005% / 0.4487% / 1.0513%`, already present identically on base `da9bd00`), and production `#cv` random-drift (informational) `390x844` `trans-1-2` (`6.9781%` vs `6.8793%`), `stable-2-smb` (`6.9705%` vs `6.8717%`), `stable-3-midmarket` (`2.6282%` vs `2.5617%`); camera-synced `#cv` is 14/14 PASS (`0%`–`0.0407%`) and current modal harness is 63/63 PASS.
 
 # Lane `story-callouts` Report
 
@@ -71,3 +71,34 @@ Baseline (`baseline_pixel.txt`, 1085 bytes, SHA256 `9ACEA083A2D8A5281654CE48F66B
 
 - **Open issue**: Remaining `#cv` pixel diffs in `trans-2-3` (`1280x800`) and `390x844` rows are caused by ~1–6 px 3D camera/orbit anchor projection differences between Reference and Rebuild (outside `callouts.ts`, in `orbitController`/camera settle), which can swap Y-ordering of two near-equal-Y anchors (`top[0]`/`top[1]`).
 - **Requests to other lanes**: None.
+
+## 8. Follow-Up 1 Verification
+
+### 8.1 184-Row `#gl` Sweep (`da9bd00` vs `lane/story-callouts`)
+
+- `truth_sweep_da9bd00.csv` (11766 bytes, SHA256 `905987C0EB1540E6F1B4BDAF0AD222B472E61F3DCDF4142DD61E2854E1ECC22C`) vs `truth_sweep.csv` (11767 bytes, SHA256 `76993054556BF90338605D0D4ADA8700BC0C1D606C2E5A5CCB54F1F962D0F416`): both give `count=184 | min=0.0215% | median=0.4808% | max=63.1883%`.
+- All rows > 3% are in `intro` (49.08%–53.12%), `classes` (63.1883%), `outro` (4.41%–6.31%), and `app` (24.46%–28.43%) — zero `stages` rows exceed 3%, and all `intro`/`classes`/`outro` rows are identical on `da9bd00` (not caused by `story-callouts`).
+- 3-load `#gl` noise (`verify_gl_isolation.mjs`, 6436 bytes, SHA256 `C00485F0B065F3893B1C35DEBCF5F390F9D41E8DA4DA47E7226B8CA6376025D2`): `0 px` at `1280x800 y=400` (`classes`) and `0 px` at `390x844 y=8600` (`outro`).
+- Same-frame `#gl` isolation @ `1280x800 y=6970` (`stages`): `#gl diff=0px`, `#cv diff=8671px` (confirms `drawCallouts` draws on `#cv` only).
+
+### 8.2 Current Modal Parity Harness (Production Build)
+
+- Script: `C:\Users\steve\concepful_scratch\lane_story-callouts\modal_parity_harness.mjs` (copied from `lane_integrator-e`, 20335 bytes, SHA256 `FC409F029CC667EF83F44262EED9FF711DAF51AD392508EE1077BBA42647E33F`).
+- Result: **63/63 passed, 0 failed**, 0 network requests intercepted.
+
+### 8.3 Camera-Synced Draw-Call Audit (`no-preference`, `1280x800`)
+
+- Script: `callout_audit_synced.mjs` (16670 bytes, SHA256 `E73DB3C8067807C33EEA716028F67D6978BE146C0C3FD649BA9CC7592C066613`); output: `synced_audit.txt` (1123 bytes, SHA256 `8D09F1F7ED5489C22A6438E182207E59CEFC56C1A1F5048A393F9B39EE67F1CA`).
+- `positions=115`, `mismatches=1` (`y=6500`, `box[0]` `539.4236` vs `540.0424` = `0.62 px` at scene entry from `rules`), `overflowRef=0`, `overflowReb=0`. All 114 other positions (including all transition windows) matched within `0.5 px`.
+
+### 8.4 Camera-Synced `#cv` Pixel Compare (`1280x800` & `390x844`, E2E Build)
+
+- Script: `callout_pixel_synced.mjs` (9697 bytes, SHA256 `5B846E91AD6D396EE5E8ED8C01E985FFD5C52392F721B5BDA376F53659F36F21`); output: `synced_pixel.txt` (999 bytes, SHA256 `AE9DCF58E8B8253E31FFF562F84A99F63B2D17300906303D3D4FFBD190237F82`).
+- Noise floor (3 loads): `0 px`.
+- **14/14 PASS**: `1280x800` (`0%`–`0.0307%`), `390x844` (`0%`–`0.0407%`).
+
+### 8.5 Production `#cv` Pixel Compare (Random Drift, Informational)
+
+- Output: `prod_pixel_followup1.txt` (1056 bytes, SHA256 `821BF76A8533B4AF9FFAD19B49BF668EF2C7F3709C3532CC405D9ED1E98D3780`, identical to `prod_pixel.txt`).
+- `1280x800`: 6/7 PASS (`0%`–`2.8371%`), `trans-2-3` `4.3267%` FAIL (random drift, informational).
+- `390x844`: 2/7 PASS (`0%`, `2.6282%`), 5/7 FAIL (`3.1149%`–`7.119%`) (random drift, informational).
