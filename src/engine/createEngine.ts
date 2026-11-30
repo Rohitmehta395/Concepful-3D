@@ -398,10 +398,16 @@ export function createEngine(
             reduceMotion
           );
         } else if (stage && state.activeScene === "stages") {
-          const stageIndex = Math.max(
+          const gq = Math.max(
             0,
-            Math.min(3, Math.floor(state.activeProgress * 4))
+            Math.min(3.999, state.activeProgress * 4.15 - 0.05)
           );
+          const gi = Math.floor(gq);
+          const gf = gq - gi;
+          const ge = Math.max(0, (gf - 0.62) / 0.38);
+          const f = Math.min(3, gi + ge * ge * (3 - 2 * ge));
+          const stageIndex = Math.max(0, Math.min(3, Math.round(f)));
+          const unitGroup = stage.units?.[stageIndex]?.g ?? stage.group;
           drawCallouts(
             three,
             overlay.ctx,
@@ -411,8 +417,9 @@ export function createEngine(
             w,
             h,
             stageIndex,
-            stage.group,
-            reduceMotion
+            unitGroup,
+            reduceMotion,
+            f
           );
         }
       }
