@@ -139,9 +139,14 @@ export function drawCallouts(
   height: number,
   stageIndex: number,
   stageGroup?: THREE.Group,
-  reduceMotion = false
+  reduceMotion = false,
+  stageF?: number
 ): void {
-  const i = Math.max(0, Math.min(3, stageIndex));
+  const f = stageF ?? stageIndex;
+  const i = Math.max(0, Math.min(3, Math.round(f)));
+  const a = Math.max(0, Math.min(1, 1 - Math.abs(f - i) * 3.2));
+  if (a < 0.02) return;
+
   const C = STAGE_C[i];
   if (!C) return;
 
@@ -152,6 +157,9 @@ export function drawCallouts(
 
   ctx.font = `500 ${fs}px Inter, sans-serif`;
 
+  if (stageGroup) {
+    stageGroup.updateMatrixWorld(true);
+  }
   const pts = C.map((c) => {
     const worldVec = new three.Vector3(c.at[0], c.at[1], c.at[2]);
     if (stageGroup) {
@@ -181,9 +189,9 @@ export function drawCallouts(
     [bot[1]!, xr, null, 1],
   ] as const;
 
-  const rise = reduceMotion ? 1 : 1;
+  const rise = reduceMotion ? 1 : Math.min(1, (a - 0.02) * 1.4);
   ctx.save();
-  ctx.globalAlpha = 1;
+  ctx.globalAlpha = a;
 
   const sx0 = Math.min(...pts.map((o) => o.p[0])) - 18;
   const sx1 = Math.max(...pts.map((o) => o.p[0])) + 18;
