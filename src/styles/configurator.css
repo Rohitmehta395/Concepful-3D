@@ -751,7 +751,8 @@ button {
 .toggle em {
   font-style: normal;
   font-size: 10px;
-  color: var(--red-text);
+  /* Smallest +1 RGB step above --red-text (#f34b82) for >= 4.5:1 on 1280 combine backdrop rgb(32, 35, 63) */
+  color: #f44c83;
   margin-left: 4px;
   font-weight: 700;
 }
