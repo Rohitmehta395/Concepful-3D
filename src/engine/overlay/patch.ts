@@ -490,7 +490,9 @@ export function createPatchManager(
 
     if (modalOn) {
       if (!reduceMotion || keyChanged || lastDrawnP2Key !== nextKey) {
-        const p2 = document.getElementById("patch2") as HTMLCanvasElement | null;
+        const p2 = document.getElementById(
+          "patch2"
+        ) as HTMLCanvasElement | null;
         if (p2) {
           drawPatch(p2, time, buildState);
           lastDrawnP2Key = nextKey;
