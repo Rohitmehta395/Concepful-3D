@@ -149,6 +149,14 @@ export function createPatchManager(
   const cam = new three.PerspectiveCamera(24, 1, 0.1, 400);
   const rt = new three.WebGLRenderTarget(256, 256);
   const buf = new Uint8Array(256 * 256 * 4);
+  const bufRows: Uint8Array[] = [];
+  for (let y = 0; y < 256; y++) {
+    bufRows.push(buf.subarray((255 - y) * 1024, (256 - y) * 1024));
+  }
+  const gradCache = new WeakMap<
+    CanvasRenderingContext2D,
+    { size: number; grad: CanvasGradient }
+  >();
 
   // Offscreen canvas & ImageData
   let c: HTMLCanvasElement;
@@ -197,6 +205,7 @@ export function createPatchManager(
   // Cached unit handle
   let currentKey: string | null = null;
   let lastDrawnP1Key: string | null = null;
+  let lastDrawnP2Key: string | null = null;
   let currentModel: {
     g: THREE.Group;
     w?: number;
@@ -327,7 +336,7 @@ export function createPatchManager(
         const D = img.data;
         // Flip rows vertically from WebGL framebuffer into ImageData
         for (let y = 0; y < 256; y++) {
-          D.set(buf.subarray((255 - y) * 1024, (256 - y) * 1024), y * 1024);
+          D.set(bufRows[y]!, y * 1024);
         }
         x.putImageData(img, 0, 0);
       }
@@ -379,11 +388,16 @@ export function createPatchManager(
     ctx.arc(cPos, cPos, ri, 0, Math.PI * 2);
     ctx.clip();
 
-    // Background gradient inside portrait
-    const grad = ctx.createLinearGradient(0, cPos - ri, 0, cPos + ri);
-    grad.addColorStop(0, "#2A2D55");
-    grad.addColorStop(1, "#141624");
-    ctx.fillStyle = grad;
+    // Background gradient inside portrait (cached per ctx + size)
+    let cachedGrad = gradCache.get(ctx);
+    if (!cachedGrad || cachedGrad.size !== size) {
+      const grad = ctx.createLinearGradient(0, cPos - ri, 0, cPos + ri);
+      grad.addColorStop(0, "#2A2D55");
+      grad.addColorStop(1, "#141624");
+      cachedGrad = { size, grad };
+      gradCache.set(ctx, cachedGrad);
+    }
+    ctx.fillStyle = cachedGrad.grad;
     ctx.fillRect(0, 0, size, size);
 
     // Halftone overlay
@@ -441,7 +455,9 @@ export function createPatchManager(
     if (isDisposed || typeof document === "undefined") return;
     frameCount++;
 
-    const card = document.getElementById("card");
+    const bodyClass = document.body?.classList;
+    const inApp = !bodyClass || bodyClass.contains("app");
+    const card = inApp ? document.getElementById("card") : null;
     const modal = document.getElementById("modal");
     const cardOn = !!card && card.getBoundingClientRect().width > 0;
     const modalOn = !!modal && !modal.hidden;
@@ -450,16 +466,20 @@ export function createPatchManager(
     const nextKey = computePatchKey(buildState);
     const keyChanged = currentKey !== nextKey;
 
-    if (pOn && (reduceMotion || keyChanged || frameCount % 4 === 1 || !ready)) {
+    if (
+      pOn &&
+      (reduceMotion
+        ? keyChanged || !ready
+        : keyChanged || frameCount % 4 === 1 || !ready)
+    ) {
       renderPatch(time, buildState, reduceMotion);
     }
 
     if (
       cardOn &&
-      (reduceMotion ||
-        keyChanged ||
-        lastDrawnP1Key !== nextKey ||
-        frameCount % 2 === 0)
+      (reduceMotion
+        ? keyChanged || lastDrawnP1Key !== nextKey
+        : keyChanged || lastDrawnP1Key !== nextKey || frameCount % 2 === 0)
     ) {
       const p1 = document.getElementById("patch") as HTMLCanvasElement | null;
       if (p1) {
@@ -469,10 +489,17 @@ export function createPatchManager(
     }
 
     if (modalOn) {
-      const p2 = document.getElementById("patch2") as HTMLCanvasElement | null;
-      if (p2) {
-        drawPatch(p2, time, buildState);
+      if (!reduceMotion || keyChanged || lastDrawnP2Key !== nextKey) {
+        const p2 = document.getElementById(
+          "patch2"
+        ) as HTMLCanvasElement | null;
+        if (p2) {
+          drawPatch(p2, time, buildState);
+          lastDrawnP2Key = nextKey;
+        }
       }
+    } else {
+      lastDrawnP2Key = null;
     }
   }
 
