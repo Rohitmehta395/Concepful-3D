@@ -467,6 +467,10 @@ export function createPatchManager(
     const nextKey = computePatchKey(buildState);
     const keyChanged = currentKey !== nextKey;
 
+    if (pOn && keyChanged) {
+      patchModel(buildState);
+    }
+
     if (
       pOn &&
       (reduceMotion ? keyChanged || !ready : frameCount % 4 === 1 || !ready)
