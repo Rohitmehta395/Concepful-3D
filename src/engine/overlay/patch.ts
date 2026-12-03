@@ -205,6 +205,7 @@ export function createPatchManager(
   // Cached unit handle
   let currentKey: string | null = null;
   let lastDrawnP1Key: string | null = null;
+  let lastDrawnP1El: HTMLCanvasElement | null = null;
   let lastDrawnP2Key: string | null = null;
   let currentModel: {
     g: THREE.Group;
@@ -475,17 +476,24 @@ export function createPatchManager(
       renderPatch(time, buildState, reduceMotion);
     }
 
-    if (
-      cardOn &&
-      (reduceMotion
-        ? keyChanged || lastDrawnP1Key !== nextKey
-        : keyChanged || lastDrawnP1Key !== nextKey || frameCount % 2 === 0)
-    ) {
+    if (cardOn) {
       const p1 = document.getElementById("patch") as HTMLCanvasElement | null;
-      if (p1) {
+      if (
+        p1 &&
+        (reduceMotion
+          ? keyChanged || lastDrawnP1Key !== nextKey || lastDrawnP1El !== p1
+          : keyChanged ||
+            lastDrawnP1Key !== nextKey ||
+            lastDrawnP1El !== p1 ||
+            frameCount % 2 === 0)
+      ) {
         drawPatch(p1, time, buildState);
         lastDrawnP1Key = nextKey;
+        lastDrawnP1El = p1;
       }
+    } else {
+      lastDrawnP1Key = null;
+      lastDrawnP1El = null;
     }
 
     if (modalOn) {
