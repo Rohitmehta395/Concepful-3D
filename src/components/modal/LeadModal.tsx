@@ -122,7 +122,7 @@ export function LeadModal() {
     if (!isOpen) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
+      if (e.key === "Escape" || e.code === "Escape") {
         e.preventDefault();
         e.stopPropagation();
         close();
