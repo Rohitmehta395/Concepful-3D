@@ -469,9 +469,7 @@ export function createPatchManager(
 
     if (
       pOn &&
-      (reduceMotion
-        ? keyChanged || !ready
-        : keyChanged || frameCount % 4 === 1 || !ready)
+      (reduceMotion ? keyChanged || !ready : frameCount % 4 === 1 || !ready)
     ) {
       renderPatch(time, buildState, reduceMotion);
     }
