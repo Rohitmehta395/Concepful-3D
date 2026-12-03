@@ -1,10 +1,10 @@
-FAIL: raid_verify_followup4 1280/390 regional/national/global scene rows (e.g. cumul_3_national 38.3727% vs 0.8609% in raid-report.md, with non-zero camera posDelta), motion-parity-energy solo mean 2.1885 (exceeds 3-run extendedHi 2.1329 vs PASS in motion-parity-report.md), WebKit modal focus/Escape (focusedId="", escapeClosed=false, focusRestored=false), pnpm audit (8 devDependency vulnerabilities: 5 moderate, 3 critical); WORSE THAN BEFORE: raid_verify_followup4 cumul_0_local 1280 (14319 px / 1.3983% vs 482 px / 0.0471%) and cumul_3_national 1280 (392936 px / 38.3727% vs 8816 px / 0.8609%), overlay #patch solo_idx286 (1000 / 17424 = 5.7392% vs 11 / 17424 = 0.0631%).
+FAIL: raid_verify_followup4 1280/390 regional/national/global scene rows (e.g. cumul_3_national 38.3727% vs 0.8609% in raid-report.md, with non-zero camera posDelta), polish1_pixel_compare 1280_combine_.top INVALID (refNoise=69 > 50), WebKit modal Escape (escapeClosed=false), pnpm audit (7 devDependency vulnerabilities: 5 moderate, 2 critical); WORSE THAN BEFORE: raid_verify_followup4 cumul_0_local 1280 (14319 px / 1.3983% vs 482 px / 0.0471%) and cumul_3_national 1280 (392936 px / 38.3727% vs 8816 px / 0.8609%), overlay #patch solo_idx286 (1000 / 17424 = 5.7392% vs 11 / 17424 = 0.0631%).
 
 # Lane `final-check` Report
 
-- **Branch**: `lane/final-check` (based on `9235ed8 merge perf`)
+- **Branch**: `lane/final-check` (rebased onto `e904c44 merge fix-final`)
 - **Port**: `3135`
-- **Reference SHA-256**: `6ddd1efdd493a245f2556fa71440d8693f837275fcd4e232de24d527f8e88802`
+- **Reference SHA-256**: `6DDD1EFDD493A245F2556FA71440D8693F837275FCD4E232DE24D527F8E88802`
 
 ## 1. Commits & Files Changed
 
@@ -13,43 +13,43 @@ FAIL: raid_verify_followup4 1280/390 regional/national/global scene rows (e.g. c
 - `docs/lanes/final-check-requests.md` — Notes for integrator.
 - `docs/lanes/final-check-report.md` — This report.
 
-## 2. Source State (`source_state.txt`, `requests_deps_secrets.txt`)
+## 2. Source State (`step1_source_state.txt`, `step1_greps.txt`, `requests_deps_secrets.txt`)
 
-- **Commits**: `183` total (`docs: 31`, `engine: 21`, `merge:remote-tracking: 19`, `lanes: 12`, `overlay: 11`, `shell: 7`, `configurator: 6`, `chore: 6`, `story: 6`, `enc: 5`, `raid: 4`, `combine: 4`, `modal: 4`, `hero: 4`, `fonts: 3`, `core: 3`, `wiring: 3`, `story-callouts: 2`, `feat: 2`, `engine-hooks: 2`, `domain: 2`, `styles: 2`, `tokens: 2`, `merge:perf: 1`, `merge:motion-parity: 1`, `merge:polish-1: 1`, `polish-1: 1`, `merge:story-bisect: 1`, `merge:story-callouts: 1`, `merge:integration-e: 1`, `a11y-motion: 1`, `a11y-ui: 1`, `a11y: 1`, `prod2: 1`, `integration-b: 1`, `integration: 1`, `merge:lane: 1`, `p0: 1`, `prod: 1`, `deps: 1`, `merge:pull: 1`, `scene: 1`, `base: 1`, `test: 1`, `content: 1`).
-- **Repo size (excl. `.git`, `node_modules`, `.next`)**: `301` files, `16,169,508` B (`15.42 MB`); `src`: `144`, `tests`: `43`, `docs`: `56`, `scripts`: `2`.
+- **Commits**: `184` total (`docs: 30`, `merge:remote-tracking: 19`, `feat(engine): 16`, `docs(lanes): 13`, `chore: 6`, `fix(engine): 5`, `fix(overlay): 5`, `feat(shell): 4`, `feat(story): 4`, `feat(configurator): 4`, plus single/pair lane commits).
+- **Repo size (excl. `.git`, `node_modules`, `.next`)**: `307` files, `16,445,883` B (`15.68 MB`).
 - **TODO/FIXME/HACK in `src`**: 12 `TODO(phase6)` comments in `src/engine/layout.ts:63-91`.
 - **`console.log` / `debugger` in `src`**: 0 hits.
-- **`NEXT_PUBLIC_E2E` in `src`**: 7 hits across `SceneHost.tsx`, `raidStage.ts`, `slots/enc.ts`, `slots/overlay.ts`, `slots/raid.ts` (all read-only/bench hooks); `0` hook hits in `.next/static` when `NEXT_PUBLIC_E2E` is unset.
-- **Leftover `*-requests.md`**: 13 files; `NOT_APPLIED` items are `combine-requests.md` #3, `core-requests.md`, `overlay-requests.md` #2/#5, `story-bisect-requests.md` #1.
+- **`NEXT_PUBLIC_E2E` in `src`**: 7 hits across `SceneHost.tsx`, `raidStage.ts`, `slots/enc.ts`, `slots/overlay.ts`, `slots/raid.ts` (all read-only/bench hooks); `0` `__CONCEPFUL` hits in `.next/static` when `NEXT_PUBLIC_E2E` is unset.
+- **Leftover `*-requests.md`**: `NOT_APPLIED` items are `combine-requests.md` #3, `core-requests.md`, `overlay-requests.md` #2/#5, `story-bisect-requests.md` #1, `wiring-requests.md` #1.
 - **Unused dependencies in `src`**: `dependencies` (`next`, `react`, `react-dom`, `three`) all imported in `src`; `devDependencies` not imported in `src` (only `tailwindcss` imported in `src/app/globals.css`).
 - **Secrets grep**: 0 hits.
 
 ## 3. Fresh Setup Test & Quality Gates
 
-- **Fresh setup (`fresh_setup.txt`)**: Cloned to temp dir, `pnpm install --frozen-lockfile` (exit 0), `pnpm build` (exit 0), `pnpm start -p 3135` (`HTTP 200`, `length=36370`). Note: `README.md:9` says `Next.js 16.4.3` vs `package.json` `16.4.6`.
-- **3x `pnpm build` (`build_and_audit.txt`)**: All 3 runs exited `0`.
-- **Quality gates (`gates.txt`, `build_and_audit.txt`)**:
+- **Fresh setup (`step2_fresh_setup.txt`)**: Cloned `origin/main` (`e904c44`) to temp dir, `pnpm install --frozen-lockfile` (exit 0), `pnpm build` (exit 0), `pnpm start -p 3135` (`HTTP 200`, `body_len=55420`).
+- **3x `pnpm build` (`step3_test_and_builds.txt`)**: All 3 runs exited `0`.
+- **Quality gates (`step3_gates.txt`, `step3_test_and_builds.txt`)**:
   - `pnpm lint`: `0`
   - `pnpm typecheck`: `0`
   - `pnpm format:check`: `0`
   - `pnpm test`: `0` (`30` files, `4180` tests passed)
   - `node scripts/check-compiled-css.mjs`: `0` (`5` `-webkit-backdrop-filter` / `5` `backdrop-filter`, `0` unprefixed)
   - Reference SHA-256: `6DDD1EFDD493A245F2556FA71440D8693F837275FCD4E232DE24D527F8E88802`
-  - `git ls-files --eol`: no CRLF
-  - `pnpm audit`: exit `1`, `8` vulnerabilities (`5` moderate, `3` critical — all in devDependencies `tinypool`, `cross-spawn`, `vitest`, `@vitest/mocker`, `minimatch`).
+  - `git ls-files --eol`: `NO_CRLF`
+  - `pnpm audit`: exit `1`, `7` vulnerabilities (`5` moderate, `2` critical — in devDependencies `tinypool`, `vitest`, `@vitest/mocker`, `minimatch`).
 
 ## 4. Production Behaviour (A9), Multi-Browser Smoke, Security & Privacy
 
-Source: `C:\Users\steve\concepful_scratch\lane_final-check\prod_and_security.json` (`7022` B, sha256 `26325b76a6316ce68e26847ca2080547a8f562fea99f9828dbbca81e46350723`).
+Source: `C:\Users\steve\concepful_scratch\lane_final-check\prod_and_security.json` (`7022` B, sha256 `8515c5fa9dff00fd334e8cf74025b059f24f3a66ca405fd940442dd5fee7c7f4`).
 
-- **A9 Real-Click Parity (`1280x800` and `390x844`)**: `57/57 PASS` at `1280x800` (`solo 9/9`, `squad 30/30`, `combine 18/18`) and `57/57 PASS` at `390x844` (`solo 9/9`, `squad 30/30`, `combine 18/18`), compared against `tests/fixtures/reference-states.json` (43 matching fixture rows) and the live reference page (all 57 states).
+- **A9 Real-Click Parity (`1280x800` and `390x844`)**: `57/57 PASS` at `1280x800` (`solo 9/9`, `squad 30/30`, `combine 18/18`) and `57/57 PASS` at `390x844` (`solo 9/9`, `squad 30/30`, `combine 18/18`), compared against `tests/fixtures/reference-states.json` and the live reference page.
 - **Modal (Production)**:
-  - `1280x800`: open delay `1718 ms`, focused `#co`, `Escape` closed, focus restored, submit showed `"Welcome to the server, Acme Corp"`, `0` network requests.
-  - `390x844`: open delay `2116 ms`, focused `#co`, `Escape` closed, focus restored, submit showed `"Welcome to the server, Acme Corp"`, `0` network requests.
+  - `1280x800`: open delay `1973 ms`, focused `#co`, `Escape` closed, focus restored, submit showed `"Welcome to the server, Acme Corp"`, `0` network requests.
+  - `390x844`: open delay `2148 ms`, focused `#co`, `Escape` closed, focus restored, submit showed `"Welcome to the server, Acme Corp"`, `0` network requests.
 - **3-Browser Smoke (`1280x800`)**:
-  - `chromium`: clicks `PASS`, modal open `1964 ms`, focused `#co`, `Escape` closed, focus restored, `0` submit requests.
-  - `firefox`: clicks `PASS`, modal open `1933 ms`, focused `#co`, `Escape` closed, focus restored, `0` submit requests.
-  - `webkit`: clicks `PASS`, modal open `1971 ms`, `focusedIdOnOpen=""` (`FAIL`), `escapeClosed=false` (`FAIL`), `focusRestored=false` (`FAIL`), submit showed welcome text with `0` network requests.
+  - `chromium`: clicks `PASS`, modal open `1901 ms`, focused `#co`, `Escape` closed, focus restored, `0` submit requests.
+  - `firefox`: clicks `PASS`, modal open `1962 ms`, focused `#co`, `Escape` closed, focus restored, `0` submit requests.
+  - `webkit`: clicks `PASS`, modal open `2027 ms`, focused `#co`, `escapeClosed=false` (`FAIL`), `focusRestored=true`, submit showed welcome text with `0` network requests.
 - **Security & Privacy**:
   - Page load requests: `15` total, `0` third-party requests (all same-origin `http://127.0.0.1:3135/`, including 3 self-hosted `.woff2` fonts).
   - Production `window` hooks: `[]` (`0` hooks).
