@@ -6,7 +6,7 @@ A production Next.js rebuild of the **Concepful Mech Builder** prototype. Concep
 
 ## 1. Tech Stack
 
-- **Framework:** [Next.js](https://nextjs.org/) `16.4.3` (App Router, Turbopack)
+- **Framework:** [Next.js](https://nextjs.org/) `16.4.6` (App Router, Turbopack)
 - **UI & Runtime:** [React](https://react.dev/) `19.3.0` & React DOM `19.3.0`
 - **3D Graphics:** [Three.js](https://threejs.org/) `0.128.0` (pinned for exact mathematical and shader parity)
 - **Styling:** [Tailwind CSS](https://tailwindcss.com/) `v4` with CSS design tokens (`src/styles/tokens.css`)
@@ -18,8 +18,8 @@ A production Next.js rebuild of the **Concepful Mech Builder** prototype. Concep
 
 ## 2. Visual Source of Truth
 
-- **Original Standalone HTML:** Archived for reference at [`reference/Concepful_Mech_Builder.html`](file:///d:/Projects/Pete/Concepful-3D/reference/Concepful_Mech_Builder.html) (SHA-256: `6DDD1EFDD493A245F2556FA71440D8693F837275FCD4E232DE24D527F8E88802`).
-- **Baseline Capture Archive:** 36 high-resolution reference screenshots across four standard viewports (`390px`, `768px`, `1280px`, `1920px`) located in [`reference/baseline/`](file:///d:/Projects/Pete/Concepful-3D/reference/baseline/).
+- **Original Standalone HTML:** Archived for reference at [`reference/Concepful_Mech_Builder.html`](reference/Concepful_Mech_Builder.html) (SHA-256: `6DDD1EFDD493A245F2556FA71440D8693F837275FCD4E232DE24D527F8E88802`).
+- **Baseline Capture Archive:** 36 high-resolution reference screenshots across four standard viewports (`390px`, `768px`, `1280px`, `1920px`) located in [`reference/baseline/`](reference/baseline/).
 
 ---
 
@@ -106,4 +106,4 @@ pnpm build
 pnpm start
 ```
 
-For detailed deployment instructions, see [`docs/deploy.md`](file:///d:/Projects/Pete/lanes/prod/docs/deploy.md).
+For detailed deployment instructions, see [`docs/deploy.md`](docs/deploy.md).

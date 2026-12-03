@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { MODAL_CONTENT } from "@/content/modal";
 import { validateLeadSubmission } from "@/domain/lead";
 import { getActiveEngine } from "@/engine/createEngine";
@@ -38,13 +38,33 @@ export function LeadModal() {
     success,
   } = MODAL_CONTENT;
 
-  // Focus #co on open, make background inert, and restore focus on close
-  useEffect(() => {
+  // Focus #co on open (after hidden is removed), make background inert, and restore focus on close
+  useLayoutEffect(() => {
     const modalEl = modalRef.current;
     const inerted: Array<{ el: HTMLElement; prevAriaHidden: string | null }> =
       [];
+    let rafId: number | null = null;
+
+    const focusModalTarget = () => {
+      if (coInputRef.current && !isSubmitted) {
+        coInputRef.current.focus();
+      } else {
+        const co = document.getElementById("co");
+        if (co && !isSubmitted) {
+          co.focus();
+        } else {
+          dialogRef.current
+            ?.querySelector<HTMLElement>("button, [tabindex]")
+            ?.focus();
+        }
+      }
+    };
 
     if (isOpen) {
+      if (modalEl && modalEl.hidden) {
+        modalEl.hidden = false;
+      }
+
       for (const child of Array.from(document.body.children)) {
         if (
           child instanceof HTMLElement &&
@@ -63,18 +83,16 @@ export function LeadModal() {
         }
       }
 
-      if (coInputRef.current && !isSubmitted) {
-        coInputRef.current.focus();
-      } else {
-        const co = document.getElementById("co");
-        if (co && !isSubmitted) {
-          co.focus();
-        } else {
-          dialogRef.current
-            ?.querySelector<HTMLElement>("button, [tabindex]")
-            ?.focus();
+      focusModalTarget();
+      rafId = window.requestAnimationFrame(() => {
+        rafId = null;
+        if (
+          dialogRef.current &&
+          !dialogRef.current.contains(document.activeElement)
+        ) {
+          focusModalTarget();
         }
-      }
+      });
     } else if (prevOpenRef.current) {
       const opener = lastFocusedElementRef.current;
       if (opener && opener.isConnected) {
@@ -85,6 +103,9 @@ export function LeadModal() {
     prevOpenRef.current = isOpen;
 
     return () => {
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+      }
       for (const { el, prevAriaHidden } of inerted) {
         el.inert = false;
         if (prevAriaHidden === null) {
@@ -96,12 +117,14 @@ export function LeadModal() {
     };
   }, [isOpen, isSubmitted, lastFocusedElementRef]);
 
-  // Escape key and Tab focus-trap handler
+  // Escape key and Tab focus-trap handler (attached to document in capture phase for WebKit)
   useEffect(() => {
     if (!isOpen) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
         close();
         return;
       }
@@ -144,8 +167,8 @@ export function LeadModal() {
       }
     };
 
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    document.addEventListener("keydown", handleKeyDown, true);
+    return () => document.removeEventListener("keydown", handleKeyDown, true);
   }, [isOpen, close]);
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
