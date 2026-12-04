@@ -467,11 +467,13 @@ export function createPatchManager(
     const nextKey = computePatchKey(buildState);
     const keyChanged = currentKey !== nextKey;
 
+    if (pOn && keyChanged) {
+      patchModel(buildState);
+    }
+
     if (
       pOn &&
-      (reduceMotion
-        ? keyChanged || !ready
-        : keyChanged || frameCount % 4 === 1 || !ready)
+      (reduceMotion ? keyChanged || !ready : frameCount % 4 === 1 || !ready)
     ) {
       renderPatch(time, buildState, reduceMotion);
     }
